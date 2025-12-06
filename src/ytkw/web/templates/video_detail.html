@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-3">
+  <div class="fs-4">{{ v.title }}</div>
+  <div class="muted">{{ v.video_id }} | channel={{ v.channel_id }} | comments_status={{ v.comments_status }}</div>
+  <div class="muted">views={{ v.view_count }} | likes={{ v.like_count }} | commentCount={{ v.comment_count }}</div>
+</div>
+
+
+
+<div class="card p-3 mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div class="fs-5">Comments (page {{ page }}/{{ pages }})</div>
+    <div class="d-flex gap-2">
+      {% if page > 1 %}
+        <a class="btn btn-outline-secondary btn-sm" href="/videos/{{v.video_id}}?page={{page-1}}">Prev</a>
+      {% endif %}
+      {% if page < pages %}
+        <a class="btn btn-outline-secondary btn-sm" href="/videos/{{v.video_id}}?page={{page+1}}">Next</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if comments %}
+    {% for c in comments %}
+      <div class="mb-2">
+        <div class="muted">{{ c.published_at }} | likes={{ c.like_count or 0 }} | {{ c.author }}</div>
+        <div>{{ c.text_clean }}</div>
+      </div>
+      <hr class="border-secondary">
+    {% endfor %}
+  {% else %}
+    <div class="muted">No comments.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="muted">Total videos</div>
+      <div class="fs-2">{{ total_videos }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="muted">Total comments</div>
+      <div class="fs-2">{{ total_comments }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card p-3">
+      <div class="muted">Last run</div>
+      <div class="fs-6">
+        {% if last_run %}
+          <div>status: <b>{{ last_run.status }}</b></div>
+          <div class="muted">{{ last_run.finished_at }}</div>
+          <div class="muted">videos: {{ last_run.videos_fetched }} | comments: {{ last_run.comments_fetched }}</div>
+        {% else %}
+          <div class="muted">No runs yet. Run run_once.py first.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="d-flex gap-2 align-items-center">
+    <div class="fs-5">Quick links</div>
+    <div class="muted">Buckets:</div>
+    {% for b in buckets %}
+      <a class="btn btn-sm btn-outline-primary" href="/keywords?bucket={{b}}">Top keywords {{b}}h</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="fs-5 mb-2">Recent issues (compact)</div>
+  {% if recent_errors %}
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>Time</th><th>Video</th><th>Status</th><th>Reason</th><th>Message</th></tr></thead>
+        <tbody>
+          {% for e in recent_errors %}
+          <tr>
+            <td class="muted">{{ e.occurred_at }}</td>
+            <td>{% if e.video_id %}<a href="/videos/{{e.video_id}}">{{e.video_id}}</a>{% else %}-{% endif %}</td>
+            <td>{{ e.http_status or "" }}</td>
+            <td>{{ e.reason }}</td>
+            <td class="muted">{{ e.message[:140] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="muted">No issues.</div>
+  {% endif %}
+</div>
+{% endblock %}

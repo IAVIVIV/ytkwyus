@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-3">
+  <form class="row g-2 align-items-end" method="get">
+    <div class="col-md-2">
+      <label class="form-label muted">Bucket</label>
+      <select class="form-select" name="bucket">
+        <option value="12" {% if bucket==12 %}selected{% endif %}>12h</option>
+        <option value="24" {% if bucket==24 %}selected{% endif %}>24h</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label muted">Search</label>
+      <input class="form-control" name="q" value="{{ q }}" placeholder="contains...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label muted">Sort</label>
+      <select class="form-select" name="sort">
+        <option value="score" {% if sort=="score" %}selected{% endif %}>score</option>
+        <option value="freq" {% if sort=="freq" %}selected{% endif %}>freq</option>
+        <option value="burst" {% if sort=="burst" %}selected{% endif %}>burst</option>
+        <option value="tfidf" {% if sort=="tfidf" %}selected{% endif %}>tfidf</option>
+        <option value="videos" {% if sort=="videos" %}selected{% endif %}>videos</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-light w-100">Apply</button>
+    </div>
+    <div class="col-md-3 muted">
+      {% if latest_bucket %}
+        Latest bucket start (UTC): <b>{{ latest_bucket }}</b>
+      {% else %}
+        No stats yet. Run <code>run_once.py</code>.
+      {% endif %}
+    </div>
+  </form>
+</div>
+
+<div class="card p-3 mt-3">
+  {% if rows %}
+  <div class="table-responsive">
+    <table class="table table-sm table-hover">
+      <thead>
+        <tr>
+          <th>term</th><th class="text-end">score</th><th class="text-end">freq</th><th class="text-end">burst</th>
+          <th class="text-end">tfidf</th><th class="text-end">videos</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td><a href="/keywords/{{ r.keyword_id }}?bucket={{bucket}}">{{ r.term }}</a></td>
+          <td class="text-end">{{ "%.3f"|format(r.score) }}</td>
+          <td class="text-end">{{ r.freq }}</td>
+          <td class="text-end">{{ "%.3f"|format(r.burst) }}</td>
+          <td class="text-end">{{ "%.3f"|format(r.tfidf) }}</td>
+          <td class="text-end">{{ r.video_count }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">No rows.</div>
+  {% endif %}
+</div>
+{% endblock %}

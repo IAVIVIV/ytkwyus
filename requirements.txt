@@ -1,0 +1,11 @@
+Flask==3.0.3
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1
+python-dotenv==1.0.1
+requests==2.32.3
+APScheduler==3.11.0
+pydantic==2.10.6
+pydantic-settings==2.12.0
+python-dateutil==2.9.0.post0
+underthesea==8.3.0
+pytest==8.3.4

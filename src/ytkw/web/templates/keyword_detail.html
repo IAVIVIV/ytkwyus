@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center">
+    <div>
+      <div class="fs-4">{{ kw.term }}</div>
+      <div class="muted">keyword_id={{ kw.keyword_id }} | bucket={{ bucket }}h</div>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary btn-sm" href="/keywords?bucket={{bucket}}">Back</a>
+      <button id="btn-llm" class="btn btn-light btn-sm">Generate (LLM)</button>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="fs-5 mb-2">LLM description</div>
+  <div class="muted mb-2">provider={{ llm_provider }}</div>
+  <pre id="llm-box">Click "Generate (LLM)" to fetch / use cache.</pre>
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="fs-5 mb-2">Trend (freq by bucket)</div>
+  <canvas id="chart" height="90"></canvas>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="fs-5 mb-2">Latest stats</div>
+      {% if latest %}
+        <div class="muted">bucket_start (UTC): {{ latest.bucket_start }}</div>
+        <div>freq: <b>{{ latest.freq }}</b> | doc_count: <b>{{ latest.doc_count }}</b> | video_count: <b>{{ latest.video_count }}</b></div>
+        <div>tfidf: <b>{{ "%.3f"|format(latest.tfidf) }}</b> | burst: <b>{{ "%.3f"|format(latest.burst) }}</b> | score: <b>{{ "%.3f"|format(latest.score) }}</b></div>
+      {% else %}
+        <div class="muted">No stats yet.</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card p-3">
+      <div class="fs-5 mb-2">Top video</div>
+      {% if top_video %}
+        <div><b>{{ top_video.title }}</b></div>
+        <div class="muted">{{ top_video.video_id }}</div>
+        <div class="d-flex gap-2 mt-2">
+  <a class="btn btn-primary btn-sm"
+     href="https://www.youtube.com/watch?v={{ top_video.video_id }}"
+     target="_blank" rel="noopener noreferrer">
+    Open on YouTube
+  </a>
+  <a class="btn btn-outline-secondary btn-sm"
+     href="/videos/{{ top_video.video_id }}">
+    View comments
+  </a>
+</div>
+      {% else %}
+        <div class="muted">No top video.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="fs-5 mb-2">Sample comments</div>
+  {% if sample_comments %}
+    {% for c in sample_comments %}
+      <div class="mb-2">
+        <div class="muted">
+  {{ c.published_at }} | likes={{ c.like_count or 0 }} |
+  <a href="https://www.youtube.com/watch?v={{ c.video_id }}"
+     target="_blank" rel="noopener noreferrer">{{ c.video_id }}</a>
+  <span class="mx-1">·</span>
+  <a href="/videos/{{ c.video_id }}">comments</a>
+</div>
+
+        <div>{{ c.text_clean }}</div>
+      </div>
+      <hr class="border-secondary">
+    {% endfor %}
+  {% else %}
+    <div class="muted">No samples.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const stats = [
+    {% for s in stats %}
+      {t: "{{ s.bucket_start }}", freq: {{ s.freq }}, score: {{ "%.6f"|format(s.score) }} },
+    {% endfor %}
+  ];
+
+  const ctx = document.getElementById('chart');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: stats.map(x => x.t),
+      datasets: [
+        { label: "freq", data: stats.map(x => x.freq) },
+        { label: "score", data: stats.map(x => x.score) },
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { x: { ticks: { maxTicksLimit: 6 } } }
+    }
+  });
+
+  async function genLLM() {
+    const box = document.getElementById("llm-box");
+    box.textContent = "Loading...";
+    const r = await fetch(`/api/keywords/{{kw.keyword_id}}/llm?bucket={{bucket}}`, { method: "POST" });
+    const j = await r.json();
+    if (!r.ok) {
+      box.textContent = (j && (j.message || j.error)) ? (j.message || j.error) : "error";
+      return;
+    }
+    box.textContent = j.content || "(empty)";
+  }
+
+  document.getElementById("btn-llm").addEventListener("click", genLLM);
+</script>
+{% endblock %}

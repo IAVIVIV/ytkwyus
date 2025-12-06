@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card p-3">
+  <div class="fs-5 mb-2">Ingest runs</div>
+  {% if runs %}
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>run_id</th><th>started</th><th>finished</th><th>status</th><th>videos</th><th>comments</th><th>message</th></tr></thead>
+      <tbody>
+        {% for r in runs %}
+        <tr>
+          <td>{{ r.run_id }}</td>
+          <td class="muted">{{ r.started_at }}</td>
+          <td class="muted">{{ r.finished_at }}</td>
+          <td><b>{{ r.status }}</b></td>
+          <td>{{ r.videos_fetched }}</td>
+          <td>{{ r.comments_fetched }}</td>
+          <td class="muted">{{ r.message[:120] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">No runs.</div>
+  {% endif %}
+</div>
+
+<div class="card p-3 mt-3">
+  <div class="fs-5 mb-2">Recent errors (compact)</div>
+  {% if errs %}
+  <div class="table-responsive">
+    <table class="table table-sm">
+      <thead><tr><th>time</th><th>video</th><th>status</th><th>reason</th><th>message</th></tr></thead>
+      <tbody>
+        {% for e in errs %}
+        <tr>
+          <td class="muted">{{ e.occurred_at }}</td>
+          <td>{% if e.video_id %}<a href="/videos/{{e.video_id}}">{{ e.video_id }}</a>{% else %}-{% endif %}</td>
+          <td>{{ e.http_status or "" }}</td>
+          <td>{{ e.reason }}</td>
+          <td class="muted">{{ e.message[:160] }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="muted">No errors.</div>
+  {% endif %}
+</div>
+{% endblock %}
